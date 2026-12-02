@@ -1,0 +1,134 @@
+<UserControl x:Class="AppleMusicDesktop.Controls.AlbumCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+             Width="172"
+             Cursor="Hand"
+             MouseLeftButtonUp="OnCardClick">
+    <UserControl.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="播放专辑"
+                      Command="{Binding PlacementTarget.PlayCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Album, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="查看专辑详情"
+                      Command="{Binding PlacementTarget.OpenCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Album, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <Separator Visibility="{Binding PlacementTarget.PinCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource NullToVisibilityConverter}}" />
+            <MenuItem Header="置顶到侧边栏 / 取消置顶"
+                      Visibility="{Binding PlacementTarget.PinCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource NullToVisibilityConverter}}"
+                      Command="{Binding PlacementTarget.PinCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Album, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+        </ContextMenu>
+    </UserControl.ContextMenu>
+
+    <StackPanel>
+        <Grid Width="172" Height="172" x:Name="ArtworkContainer" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+                <ScaleTransform x:Name="CardScale" ScaleX="1" ScaleY="1" />
+            </Grid.RenderTransform>
+
+            <controls:ArtworkView ImageUrl="{Binding Album.ArtworkUrl, RelativeSource={RelativeSource AncestorType=controls:AlbumCard}, FallbackValue=''}"
+                                  AccentHex="{Binding Album.AccentHex, RelativeSource={RelativeSource AncestorType=controls:AlbumCard}, FallbackValue='#FA243C'}"
+                                  CornerRadius="8"
+                                  GlyphSize="36" />
+
+            <!-- Hover dark scrim + circular Play & More buttons -->
+            <Border x:Name="HoverOverlay"
+                    CornerRadius="8"
+                    Background="#40000000"
+                    Opacity="0"
+                    IsHitTestVisible="False" />
+
+            <Grid x:Name="HoverActions"
+                  Margin="10"
+                  VerticalAlignment="Bottom"
+                  Opacity="0">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="IsHitTestVisible" Value="False" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=controls:AlbumCard}}" Value="True">
+                                <Setter Property="IsHitTestVisible" Value="True" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="ActionsOffset" Y="8" />
+                </Grid.RenderTransform>
+                <Button Style="{StaticResource MacCardOverlayCircleButtonStyle}"
+                        HorizontalAlignment="Left"
+                        ToolTip="播放"
+                        Click="OnOverlayButtonClick"
+                        Command="{Binding PlayCommand, RelativeSource={RelativeSource AncestorType=controls:AlbumCard}}"
+                        CommandParameter="{Binding Album, RelativeSource={RelativeSource AncestorType=controls:AlbumCard}}">
+                    <controls:VectorIcon IconData="{StaticResource IconPlayFilled}" IconSize="13" IsFilled="True" Margin="1,0,0,0" />
+                </Button>
+
+                <Button Style="{StaticResource MacCardOverlayCircleButtonStyle}"
+                        HorizontalAlignment="Right"
+                        ToolTip="更多操作"
+                        Click="OnMoreClick">
+                    <controls:VectorIcon IconData="{StaticResource IconMoreEllipsis}" IconSize="15" IsFilled="True" />
+                </Button>
+            </Grid>
+        </Grid>
+
+        <Grid Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource TextCardTitleStyle}"
+                       Text="{Binding Album.Title, RelativeSource={RelativeSource AncestorType=controls:AlbumCard}}" />
+            <Border Grid.Column="1"
+                    Margin="6,0,0,0"
+                    Padding="4,1"
+                    CornerRadius="3"
+                    Background="{DynamicResource BadgeExplicitBgBrush}"
+                    VerticalAlignment="Center"
+                    Visibility="{Binding Album.IsExplicit, RelativeSource={RelativeSource AncestorType=controls:AlbumCard}, Converter={StaticResource BoolToVisibilityConverter}}">
+                <TextBlock Text="E" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource BadgeExplicitFgBrush}" />
+            </Border>
+        </Grid>
+
+        <TextBlock Margin="0,2,0,0"
+                   Style="{StaticResource TextCardSubtitleStyle}"
+                   Text="{Binding Album.ArtistName, RelativeSource={RelativeSource AncestorType=controls:AlbumCard}}" />
+    </StackPanel>
+
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="MouseEnter">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
+                    <DoubleAnimation Storyboard.TargetName="HoverActions" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
+                    <DoubleAnimation Storyboard.TargetName="ActionsOffset" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.20">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleX" To="1.028" Duration="0:0:0.20">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleY" To="1.028" Duration="0:0:0.20">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+        <EventTrigger RoutedEvent="MouseLeave">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.20" />
+                    <DoubleAnimation Storyboard.TargetName="HoverActions" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                    <DoubleAnimation Storyboard.TargetName="ActionsOffset" Storyboard.TargetProperty="Y" To="8" Duration="0:0:0.20" />
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleX" To="1.0" Duration="0:0:0.22">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleY" To="1.0" Duration="0:0:0.22">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+</UserControl>

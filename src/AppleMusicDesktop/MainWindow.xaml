@@ -1,0 +1,157 @@
+<Window x:Class="AppleMusicDesktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+        xmlns:views="clr-namespace:AppleMusicDesktop.Views"
+        xmlns:helpers="clr-namespace:AppleMusicDesktop.Helpers"
+        Title="fufu FM"
+        Icon="Assets/fufuFM.ico"
+        Width="1256"
+        Height="806"
+        MinWidth="776"
+        MinHeight="576"
+        AllowDrop="True"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterScreen"
+        Background="Transparent"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="{StaticResource AppFontFamily}">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome x:Name="AppWindowChrome"
+                            CaptionHeight="58"
+                            ResizeBorderThickness="8"
+                            GlassFrameThickness="0"
+                            CornerRadius="20"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <!-- Outer Shadow Frame (Margin=8 -> Window CornerRadius 20 aligns concentrically with Sidebar CornerRadius 12) -->
+    <Grid x:Name="OuterWindowFrame" Margin="8">
+        <Border x:Name="WindowShadowBorder"
+                CornerRadius="20"
+                Background="{DynamicResource BgWindowCanvasBrush}">
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" Opacity="0.34" BlurRadius="16" ShadowDepth="2" Direction="270" />
+            </Border.Effect>
+        </Border>
+
+        <Border x:Name="WindowSurfaceBorder"
+                CornerRadius="20"
+                Background="{DynamicResource BgWindowCanvasBrush}">
+            <Grid x:Name="RootLayoutGrid"
+                  RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="WindowMorphScale" ScaleX="1" ScaleY="1" />
+                        <TranslateTransform x:Name="WindowMorphTranslate" X="0" Y="0" />
+                    </TransformGroup>
+                </Grid.RenderTransform>
+                <!-- Main macOS 26/27 Split Shell: Floating Full-Height Sidebar + Full-Bleed Canvas -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="216" helpers:AnimationHelper.AnimatedColumnWidth="{Binding SidebarWidth}" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 1. Floating Left Sidebar (spans full window height) -->
+            <controls:SidebarControl Grid.Column="0" Panel.ZIndex="2" />
+
+            <!-- 2. Right Full-Bleed Scrollable Canvas + Floating Top/Bottom Overlays -->
+            <Grid Grid.Column="1" ClipToBounds="True">
+                <!-- Content fills full height and scrolls underneath floating top bar and bottom capsule -->
+                <ContentControl x:Name="PageContentHost"
+                                Content="{Binding CurrentViewModel}"
+                                RenderTransformOrigin="0.5,0.5">
+                    <ContentControl.RenderTransform>
+                        <TranslateTransform x:Name="PageSlideTransform" Y="0" />
+                    </ContentControl.RenderTransform>
+                </ContentControl>
+
+                <!-- Floating Right Slide-In Drawers: Queue or Lyrics -->
+                <Grid HorizontalAlignment="Right"
+                      Margin="0,58,14,84"
+                      Panel.ZIndex="4">
+                    <controls:QueueDrawerControl Width="316"
+                                                 Visibility="Collapsed"
+                                                 DataContext="{Binding Player}"
+                                                 helpers:AnimationHelper.SlideOffsetX="28"
+                                                 helpers:AnimationHelper.PopScale="0.98"
+                                                 helpers:AnimationHelper.IsVisibleAnimated="{Binding IsQueueDrawerOpen}" />
+
+                    <views:LyricsView Width="340"
+                                      Visibility="Collapsed"
+                                      DataContext="{Binding Lyrics}"
+                                      helpers:AnimationHelper.SlideOffsetX="28"
+                                      helpers:AnimationHelper.PopScale="0.98"
+                                      helpers:AnimationHelper.IsVisibleAnimated="{Binding DataContext.Player.IsLyricsDrawerOpen, RelativeSource={RelativeSource AncestorType=Window}}" />
+                </Grid>
+
+                <!-- Floating Transparent Top Overlay Controls -->
+                <controls:TitleBarControl x:Name="TitleBar"
+                                          VerticalAlignment="Top"
+                                          Panel.ZIndex="5" />
+
+                <!-- Floating Playback Status / Error Toast Pill Above Capsule -->
+                <Border HorizontalAlignment="Center"
+                        VerticalAlignment="Bottom"
+                        Margin="16,0,16,78"
+                        Padding="12,6"
+                        CornerRadius="14"
+                        MaxWidth="620"
+                        Background="{DynamicResource BgPlayerBarBrush}"
+                        BorderBrush="{DynamicResource BorderCapsuleRimBrush}"
+                        BorderThickness="1"
+                        Panel.ZIndex="6"
+                        Visibility="{Binding Player.HasStatusNotice, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="6" Height="6" CornerRadius="3" Background="{DynamicResource AccentRedBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Player.StatusNotice}"
+                                   Style="{StaticResource TextCaptionStyle}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="11.5"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="2"
+                                Style="{StaticResource MacIconButtonStyle}"
+                                Width="20" Height="20"
+                                Margin="6,0,0,0"
+                                ToolTip="关闭提示"
+                                Command="{Binding Player.DismissStatusNoticeCommand}">
+                            <controls:VectorIcon IconData="{StaticResource IconClose}"
+                                                 IconSize="9"
+                                                 Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Floating Bottom Capsule Player -->
+                <controls:PlayerBarControl x:Name="PlayerBar"
+                                           DataContext="{Binding Player}"
+                                           Panel.ZIndex="6" />
+            </Grid>
+        </Grid>
+
+        <!-- 3. Fullscreen Immersive Now Playing Overlay (Morphs from Capsule) -->
+        <views:NowPlayingView x:Name="NowPlayingOverlay"
+                              Visibility="Collapsed"
+                              Panel.ZIndex="10" />
+            </Grid>
+        </Border>
+
+        <Border x:Name="WindowRimBorder"
+                CornerRadius="20"
+                BorderBrush="{DynamicResource BorderHairlineBrush}"
+                BorderThickness="1"
+                IsHitTestVisible="False" />
+    </Grid>
+</Window>

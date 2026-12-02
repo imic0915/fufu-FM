@@ -1,0 +1,165 @@
+<UserControl x:Class="AppleMusicDesktop.Controls.LyricsControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+             xmlns:viewModels="clr-namespace:AppleMusicDesktop.ViewModels">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header Controls (Font Size + Local LRC Import, Unified Transparent Surface) -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0" HorizontalAlignment="Left" Margin="0,0,10,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="歌词"
+                           Style="{StaticResource TextSectionHeaderStyle}"
+                           FontSize="16"
+                           VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding SourceLabel, StringFormat='· {0}'}"
+                           Style="{StaticResource TextCaptionStyle}"
+                           FontSize="11.5"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center"
+                           Margin="8,1,0,0"
+                           Visibility="{Binding SourceLabel, Converter={StaticResource NullToVisibilityConverter}}" />
+            </Grid>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Style="{StaticResource MacIconButtonStyle}"
+                        Width="26" Height="26"
+                        ToolTip="减小歌词字号"
+                        Command="{Binding DecreaseFontSizeCommand}">
+                    <TextBlock Text="A-" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Button>
+                <Button Style="{StaticResource MacIconButtonStyle}"
+                        Width="26" Height="26"
+                        ToolTip="增大歌词字号"
+                        Command="{Binding IncreaseFontSizeCommand}"
+                        Margin="2,0,4,0">
+                    <TextBlock Text="A+" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Button>
+                <Button Style="{StaticResource MacIconButtonStyle}"
+                        Width="Auto"
+                        Height="26"
+                        Padding="10,0"
+                        Command="{Binding ImportLocalLrcCommand}">
+                    <TextBlock Text="导入 .lrc"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentRedBrush}"
+                               VerticalAlignment="Center" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Lyrics Lines List -->
+        <ScrollViewer x:Name="LyricsScrollViewer"
+                      Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Visibility="{Binding HasLyricsContent, Converter={StaticResource BoolToVisibilityConverter}}">
+            <ItemsControl x:Name="LyricsItemsControl"
+                          ItemsSource="{Binding Lines}"
+                          Margin="0,12,8,48">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type viewModels:LyricLineViewModel}">
+                        <Button Margin="0,6"
+                                HorizontalContentAlignment="Left"
+                                Command="{Binding DataContext.SeekToLyricLineCommand, RelativeSource={RelativeSource AncestorType=controls:LyricsControl}}"
+                                CommandParameter="{Binding}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource MacFlatButtonBase}">
+                                    <Setter Property="Cursor" Value="Arrow" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DataContext.IsSynced, RelativeSource={RelativeSource AncestorType=controls:LyricsControl}}" Value="True">
+                                            <Setter Property="Cursor" Value="Hand" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="LineBd"
+                                            Background="Transparent"
+                                            CornerRadius="8"
+                                            Padding="10,7">
+                                        <TextBlock x:Name="LineText"
+                                                   Text="{Binding Text}"
+                                                   FontFamily="{StaticResource AppFontFamily}"
+                                                   FontSize="{Binding DataContext.FontSize, RelativeSource={RelativeSource AncestorType=controls:LyricsControl}}"
+                                                   FontWeight="Bold"
+                                                   TextWrapping="Wrap"
+                                                   LineHeight="{Binding DataContext.FontSize, RelativeSource={RelativeSource AncestorType=controls:LyricsControl}, Converter={StaticResource MultiplyDoubleConverter}, ConverterParameter=1.42}"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   Opacity="0.72" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                                <Condition Binding="{Binding DataContext.IsSynced, RelativeSource={RelativeSource AncestorType=controls:LyricsControl}}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter TargetName="LineBd" Property="Background" Value="{DynamicResource RowHoverBrush}" />
+                                            <Setter TargetName="LineText" Property="Opacity" Value="0.92" />
+                                        </MultiDataTrigger>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter TargetName="LineText" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                            <Setter TargetName="LineText" Property="Opacity" Value="1.0" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding DataContext.IsSynced, RelativeSource={RelativeSource AncestorType=controls:LyricsControl}}" Value="False">
+                                            <Setter TargetName="LineText" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                            <Setter TargetName="LineText" Property="Opacity" Value="0.88" />
+                                            <Setter TargetName="LineText" Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Compliant Official Empty State (Transparent, Unified with Main Background) -->
+        <Border Grid.Row="1"
+                Background="Transparent"
+                Padding="24"
+                VerticalAlignment="Center"
+                Visibility="{Binding HasLyricsContent, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
+            <StackPanel HorizontalAlignment="Center">
+                <controls:VectorIcon IconData="{StaticResource IconLyrics}"
+                                     IconSize="30"
+                                     Foreground="{DynamicResource TextSecondaryBrush}"
+                                     HorizontalAlignment="Center"
+                                     Margin="0,0,0,12" />
+                <TextBlock Text="暂无可显示的歌词正文"
+                           Style="{StaticResource TextSectionHeaderStyle}"
+                           FontSize="16"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,8" />
+                <TextBlock Text="{Binding StatusMessage}"
+                           Style="{StaticResource TextSecondaryStyle}"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           LineHeight="20"
+                           MaxWidth="340"
+                           Margin="0,0,0,16" />
+                <Button Style="{StaticResource MacPrimaryRedButtonStyle}"
+                        Content="导入本地 .lrc 歌词文件"
+                        HorizontalAlignment="Center"
+                        Command="{Binding ImportLocalLrcCommand}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

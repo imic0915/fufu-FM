@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.youtube.com https://s.ytimg.com https://*.googlevideo.com blob: data:;
+                   script-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://s.ytimg.com https://*.ytimg.com;
+                   style-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com;
+                   frame-src https://www.youtube.com https://www.youtube-nocookie.com https://*.youtube.com;
+                   connect-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.youtube.com https://*.googlevideo.com https://*.ytimg.com;
+                   media-src 'self' blob: https://*.googlevideo.com https://www.youtube.com;
+                   img-src 'self' data: https://i.ytimg.com https://*.ytimg.com https://*.ggpht.com;" />
+    <title>fufu FM YouTube Playback Engine</title>
+</head>
+<body style="margin:0;background:#000;overflow:hidden;">
+    <div id="yt-player"></div>
+    <script src="./youtube-bridge.js"></script>
+</body>
+</html>

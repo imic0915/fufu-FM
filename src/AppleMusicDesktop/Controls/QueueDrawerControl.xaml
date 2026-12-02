@@ -1,0 +1,206 @@
+<UserControl x:Class="AppleMusicDesktop.Controls.QueueDrawerControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+             xmlns:models="clr-namespace:AppleMusicDesktop.Models">
+    <Border x:Name="DrawerChromeBorder"
+            CornerRadius="14">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource BgDrawerBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderCapsuleRimBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Effect">
+                    <Setter.Value>
+                        <DropShadowEffect Color="#000000" Opacity="0.28" BlurRadius="22" ShadowDepth="4" Direction="270" />
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding ShowCardChrome, RelativeSource={RelativeSource AncestorType=controls:QueueDrawerControl}}" Value="False">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Effect" Value="{x:Null}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Grid Margin="16,14,16,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <TextBlock Text="待播队列"
+                           Style="{StaticResource TextSectionHeaderStyle}"
+                           FontSize="16"
+                           VerticalAlignment="Center" />
+                <Button Style="{StaticResource MacFlatButtonBase}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Padding="8,4"
+                        Command="{Binding ClearUpcomingQueueCommand}">
+                    <TextBlock Text="清除待播"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentRedBrush}" />
+                </Button>
+            </Grid>
+
+            <!-- Currently Playing Section -->
+            <StackPanel Grid.Row="1"
+                        Margin="0,0,0,14"
+                        Visibility="{Binding CurrentSong, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="正在播放"
+                           Style="{StaticResource TextSidebarGroupStyle}"
+                           Margin="0,0,0,6" />
+                <Border CornerRadius="8"
+                        Padding="8">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource BorderHairlineBrush}" />
+                            <Setter Property="BorderThickness" Value="1" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowCardChrome, RelativeSource={RelativeSource AncestorType=controls:QueueDrawerControl}}" Value="False">
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="0" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:ArtworkView Width="40" Height="40"
+                                              ImageUrl="{Binding CurrentSong.ArtworkUrl, FallbackValue=''}"
+                                              AccentHex="{Binding CurrentSong.AccentHex, FallbackValue='#FA243C'}"
+                                              CornerRadius="5"
+                                              GlyphSize="16" />
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding CurrentSong.Title}"
+                                       Style="{StaticResource TextCardTitleStyle}"
+                                       Foreground="{DynamicResource AccentRedBrush}" />
+                            <TextBlock Text="{Binding CurrentSong.ArtistName}"
+                                       Style="{StaticResource TextCardSubtitleStyle}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <TextBlock Text="接下来播放（支持拖拽调整顺序）"
+                           Style="{StaticResource TextSidebarGroupStyle}"
+                           Margin="0,14,0,2" />
+            </StackPanel>
+
+            <!-- Queue ListBox with Virtualized Drag-and-Drop Reordering -->
+            <ListBox x:Name="QueueListBox"
+                     Grid.Row="2"
+                     ItemsSource="{Binding QueueItems}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     AllowDrop="True"
+                     VirtualizingPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling"
+                     ScrollViewer.CanContentScroll="True"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     PreviewMouseLeftButtonDown="OnQueueMouseDown"
+                     PreviewMouseMove="OnQueueMouseMove"
+                     Drop="OnQueueDrop"
+                     MouseDoubleClick="OnQueueDoubleClick">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="OverridesDefaultStyle" Value="True" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,1,10,1" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Bd"
+                                            Background="Transparent"
+                                            CornerRadius="6"
+                                            Padding="6,5">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowHoverBrush}" />
+                                        </Trigger>
+                                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentRedSubtleBrush}" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:QueueItem}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="36" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <controls:VectorIcon IconData="{StaticResource IconDragHandle}"
+                                                 IconSize="12"
+                                                 Foreground="{DynamicResource TextTertiaryBrush}"
+                                                 VerticalAlignment="Center"
+                                                 Margin="0,0,6,0" />
+
+                            <controls:ArtworkView Grid.Column="1"
+                                                  Width="36" Height="36"
+                                                  ImageUrl="{Binding Song.ArtworkUrl}"
+                                                  AccentHex="{Binding Song.AccentHex}"
+                                                  CornerRadius="5"
+                                                  GlyphSize="14" />
+
+                            <StackPanel Grid.Column="2" Margin="9,0,6,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Song.Title}"
+                                           Style="{StaticResource TextBodyStyle}"
+                                           FontSize="12.5"
+                                           FontWeight="Medium" />
+                                <TextBlock Text="{Binding Song.ArtistName}"
+                                           Style="{StaticResource TextCaptionStyle}" />
+                            </StackPanel>
+
+                            <Button Grid.Column="3"
+                                    Style="{StaticResource MacIconButtonStyle}"
+                                    Width="24" Height="24"
+                                    ToolTip="从队列移除"
+                                    Command="{Binding DataContext.RemoveQueueItemCommand, RelativeSource={RelativeSource AncestorType=controls:QueueDrawerControl}}"
+                                    CommandParameter="{Binding}">
+                                <controls:VectorIcon IconData="{StaticResource IconClose}"
+                                                     IconSize="11"
+                                                     Foreground="{DynamicResource TextTertiaryBrush}" />
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Empty Queue Hint -->
+            <StackPanel Grid.Row="2"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Visibility="{Binding HasQueueItems, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
+                <controls:VectorIcon IconData="{StaticResource IconQueue}"
+                                     IconSize="28"
+                                     Foreground="{DynamicResource TextTertiaryBrush}"
+                                     HorizontalAlignment="Center"
+                                     Margin="0,0,0,8" />
+                <TextBlock Text="队列暂无待播曲目"
+                           Style="{StaticResource TextSecondaryStyle}"
+                           HorizontalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

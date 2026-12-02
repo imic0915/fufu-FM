@@ -1,0 +1,38 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:viewModels="clr-namespace:AppleMusicDesktop.ViewModels"
+                    xmlns:views="clr-namespace:AppleMusicDesktop.Views">
+
+    <DataTemplate DataType="{x:Type viewModels:HomeViewModel}">
+        <views:HomeView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type viewModels:BrowseViewModel}">
+        <views:BrowseView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type viewModels:SearchViewModel}">
+        <views:SearchView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type viewModels:LibraryViewModel}">
+        <views:LibraryView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type viewModels:AlbumViewModel}">
+        <views:AlbumView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type viewModels:ArtistViewModel}">
+        <views:ArtistView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type viewModels:PlaylistViewModel}">
+        <views:PlaylistView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type viewModels:SettingsViewModel}">
+        <views:SettingsView />
+    </DataTemplate>
+
+</ResourceDictionary>

@@ -1,0 +1,304 @@
+<UserControl x:Class="AppleMusicDesktop.Views.NowPlayingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+             xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
+    <Grid Background="{DynamicResource BgNowPlayingBrush}">
+        <!-- Subtle atmospheric tint matching current album/song accent color -->
+        <Border Opacity="0.22"
+                IsHitTestVisible="False"
+                Background="{Binding Player.CurrentSong.AccentHex, FallbackValue='#FA243C', Converter={StaticResource ArtworkPlaceholderGradientConverter}}" />
+
+        <Grid Margin="36,24,36,32">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Top Controls Row (Unified with Main Background, Circular Icon Only) -->
+            <Grid Grid.Row="0" Margin="0,0,0,16">
+                <Button Style="{StaticResource MacCircleTransportButtonStyle}"
+                        Width="34"
+                        Height="34"
+                        HorizontalAlignment="Left"
+                        ToolTip="退出全屏播放 (Esc)"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Command="{Binding Player.CloseNowPlayingCommand}">
+                    <controls:VectorIcon IconData="{StaticResource IconCollapse}"
+                                         IconSize="15"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+                </Button>
+
+                <!-- Transparent Segmented Switch: Lyrics vs Queue -->
+                <StackPanel HorizontalAlignment="Right"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <RadioButton Style="{StaticResource MacSegmentedToggleStyle}"
+                                 Content="歌词"
+                                 IsChecked="{Binding Player.IsNowPlayingLyricsVisible, Mode=TwoWay}"
+                                 Margin="0,0,4,0" />
+                    <RadioButton Style="{StaticResource MacSegmentedToggleStyle}"
+                                 Content="待播队列"
+                                 IsChecked="{Binding Player.IsNowPlayingLyricsVisible, Mode=OneWay, Converter={StaticResource EqualityToBoolConverter}, ConverterParameter=False}"
+                                 Click="OnSelectQueueTab" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Main Split Content -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1*" />
+                    <ColumnDefinition Width="1.15*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Artwork (scales down cleanly on compact heights) + Track Metadata + Full Playback Controls -->
+                <Grid Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="360" Margin="0,0,24,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" MaxHeight="320" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Viewbox Grid.Row="0"
+                             Stretch="Uniform"
+                             StretchDirection="DownOnly"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center">
+                        <Border x:Name="NowPlayingArtworkFrame"
+                                Width="320" Height="320"
+                                HorizontalAlignment="Center"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="ArtworkPlayScale" ScaleX="1.0" ScaleY="1.0" />
+                            </Border.RenderTransform>
+                            <Border.Effect>
+                                <DropShadowEffect Color="#000000" Opacity="0.42" BlurRadius="34" ShadowDepth="10" Direction="270" />
+                            </Border.Effect>
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Player.IsPlaying}" Value="False">
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleX)" To="0.92" Duration="0:0:0.26">
+                                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                        <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleY)" To="0.92" Duration="0:0:0.26">
+                                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleX)" To="1.0" Duration="0:0:0.28">
+                                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                        <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleY)" To="1.0" Duration="0:0:0.28">
+                                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.ExitActions>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <controls:ArtworkView Width="320" Height="320"
+                                                  ImageUrl="{Binding Player.CurrentSong.ArtworkUrl, FallbackValue=''}"
+                                                  AccentHex="{Binding Player.CurrentSong.AccentHex, FallbackValue='#FA243C'}"
+                                                  CornerRadius="12"
+                                                  GlyphSize="76" />
+                        </Border>
+                    </Viewbox>
+
+                    <StackPanel Grid.Row="1">
+                        <!-- Title & Love -->
+                        <Grid Margin="0,18,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Player.CurrentSong.Title, FallbackValue='未在播放'}"
+                                           Style="{StaticResource TextSectionHeaderStyle}"
+                                           FontSize="20"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Style="{StaticResource TextSecondaryStyle}"
+                                           FontSize="14"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,3,0,0">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource ArtistAlbumSubtitleConverter}" ConverterParameter="选择任意曲目开始播放">
+                                            <Binding Path="Player.CurrentSong.ArtistName" />
+                                            <Binding Path="Player.CurrentSong.AlbumTitle" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Style="{StaticResource MacIconButtonStyle}"
+                                    Width="34" Height="34"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding Player.ToggleCurrentLoveCommand}">
+                                <controls:VectorIcon IconData="{StaticResource IconHeart}"
+                                                     IconSize="18"
+                                                     IsFilled="{Binding Player.CurrentSong.IsLoved, FallbackValue=False}"
+                                                     Foreground="{DynamicResource AccentRedBrush}" />
+                            </Button>
+                        </Grid>
+
+                        <!-- Scrubber -->
+                        <StackPanel Margin="0,16,0,12">
+                            <controls:InteractiveProgressBar TrackHeight="4"
+                                                             IsEnabled="{Binding Player.CanSeek}"
+                                                             Value="{Binding Player.PositionSeconds, Mode=OneWay}"
+                                                             Maximum="{Binding Player.DurationSeconds}"
+                                                             CommitCommand="{Binding Player.SeekSecondsCommand}" />
+                            <Grid Margin="0,4,0,0">
+                                <TextBlock Text="{Binding Player.Position, Converter={StaticResource TimeSpanToStringConverter}}"
+                                           Style="{StaticResource TextMonoTimeStyle}"
+                                           HorizontalAlignment="Left" />
+                                <TextBlock Text="{Binding Player.Duration, Converter={StaticResource TimeSpanToStringConverter}}"
+                                           Style="{StaticResource TextMonoTimeStyle}"
+                                           HorizontalAlignment="Right" />
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Transport Controls -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,2,0,14">
+                            <Button Style="{StaticResource MacIconButtonStyle}"
+                                    Width="38" Height="38"
+                                    Command="{Binding Player.ToggleShuffleCommand}"
+                                    Margin="0,0,14,0">
+                                <controls:VectorIcon IconData="{StaticResource IconShuffle}" IconSize="17">
+                                    <controls:VectorIcon.Style>
+                                        <Style TargetType="controls:VectorIcon">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Player.IsShuffleEnabled}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentRedBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </controls:VectorIcon.Style>
+                                </controls:VectorIcon>
+                            </Button>
+
+                            <Button Style="{StaticResource MacIconButtonStyle}"
+                                    Width="42" Height="42"
+                                    Command="{Binding Player.PreviousCommand}"
+                                    Margin="0,0,14,0">
+                                <controls:VectorIcon IconData="{StaticResource IconPreviousFilled}"
+                                                     IconSize="22"
+                                                     IsFilled="True"
+                                                     Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </Button>
+
+                            <Button Style="{StaticResource MacCircleTransportButtonStyle}"
+                                    Width="54" Height="54"
+                                    Command="{Binding Player.TogglePlayPauseCommand}"
+                                    Margin="0,0,14,0">
+                                <controls:VectorIcon IconSize="28"
+                                                     IsFilled="True"
+                                                     Foreground="{DynamicResource TextPrimaryBrush}">
+                                    <controls:VectorIcon.Style>
+                                        <Style TargetType="controls:VectorIcon">
+                                            <Setter Property="IconData" Value="{StaticResource IconPlayFilled}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Player.IsPlaying}" Value="True">
+                                                    <Setter Property="IconData" Value="{StaticResource IconPauseFilled}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </controls:VectorIcon.Style>
+                                </controls:VectorIcon>
+                            </Button>
+
+                            <Button Style="{StaticResource MacIconButtonStyle}"
+                                    Width="42" Height="42"
+                                    Command="{Binding Player.NextCommand}"
+                                    Margin="0,0,14,0">
+                                <controls:VectorIcon IconData="{StaticResource IconNextFilled}"
+                                                     IconSize="22"
+                                                     IsFilled="True"
+                                                     Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </Button>
+
+                            <Button Style="{StaticResource MacIconButtonStyle}"
+                                    Width="38" Height="38"
+                                    Command="{Binding Player.CycleRepeatCommand}">
+                                <controls:VectorIcon IconData="{StaticResource IconRepeat}" IconSize="17">
+                                    <controls:VectorIcon.Style>
+                                        <Style TargetType="controls:VectorIcon">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Player.RepeatMode}" Value="All">
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentRedBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Player.RepeatMode}" Value="One">
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentRedBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </controls:VectorIcon.Style>
+                                </controls:VectorIcon>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Volume Slider -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Style="{StaticResource MacIconButtonStyle}"
+                                    Width="26" Height="26"
+                                    ToolTip="静音 / 恢复音量"
+                                    Command="{Binding Player.ToggleMuteCommand}"
+                                    Margin="0,0,8,0">
+                                <controls:VectorIcon IconData="{StaticResource IconVolumeMute}" IconSize="13">
+                                    <controls:VectorIcon.Style>
+                                        <Style TargetType="controls:VectorIcon">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Player.IsMuted}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentRedBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </controls:VectorIcon.Style>
+                                </controls:VectorIcon>
+                            </Button>
+                            <controls:InteractiveProgressBar Grid.Column="1"
+                                                             TrackHeight="3.5"
+                                                             Maximum="1.0"
+                                                             Value="{Binding Player.Volume, Mode=OneWay}"
+                                                             ActiveBrush="{DynamicResource TextSecondaryBrush}"
+                                                             CommitCommand="{Binding Player.SetVolumeCommand}" />
+                            <controls:VectorIcon Grid.Column="2"
+                                                 IconData="{StaticResource IconVolumeHigh}"
+                                                 IconSize="13"
+                                                 Foreground="{DynamicResource TextSecondaryBrush}"
+                                                 VerticalAlignment="Center"
+                                                 Margin="8,0,0,0" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Right: Lyrics or Queue -->
+                <Grid Grid.Column="1" Margin="20,0,0,0">
+                    <controls:LyricsControl DataContext="{Binding Lyrics}"
+                                            Visibility="{Binding DataContext.Player.IsNowPlayingLyricsVisible, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                    <controls:QueueDrawerControl DataContext="{Binding Player}"
+                                                 ShowCardChrome="False"
+                                                 Visibility="{Binding IsNowPlayingLyricsVisible, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

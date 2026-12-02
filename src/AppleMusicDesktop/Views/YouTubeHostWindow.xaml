@@ -1,0 +1,21 @@
+<Window x:Class="AppleMusicDesktop.Views.YouTubeHostWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="fufu FM Audio Host"
+        Width="320"
+        Height="240"
+        Left="-32000"
+        Top="-32000"
+        WindowStyle="ToolWindow"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        Focusable="False"
+        IsTabStop="False"
+        Background="Black">
+    <Grid>
+        <wv2:WebView2 x:Name="WebViewHost"
+                      Focusable="False" />
+    </Grid>
+</Window>

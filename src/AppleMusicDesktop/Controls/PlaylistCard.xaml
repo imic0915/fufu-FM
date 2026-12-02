@@ -1,0 +1,161 @@
+<UserControl x:Class="AppleMusicDesktop.Controls.PlaylistCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+             Width="172"
+             Cursor="Hand"
+             MouseLeftButtonUp="OnCardClick">
+    <UserControl.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="播放歌单"
+                      Command="{Binding PlacementTarget.PlayCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Playlist, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="查看歌单详情"
+                      Command="{Binding PlacementTarget.OpenCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Playlist, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="置顶到侧边栏 / 取消置顶"
+                      Visibility="{Binding PlacementTarget.PinCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource NullToVisibilityConverter}}"
+                      Command="{Binding PlacementTarget.PinCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Playlist, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <Separator Visibility="{Binding PlacementTarget.Playlist.CanDelete, RelativeSource={RelativeSource AncestorType=ContextMenu}, FallbackValue=Collapsed, Converter={StaticResource BoolToVisibilityConverter}}" />
+            <MenuItem Visibility="{Binding PlacementTarget.Playlist.CanDelete, RelativeSource={RelativeSource AncestorType=ContextMenu}, FallbackValue=Collapsed, Converter={StaticResource BoolToVisibilityConverter}}"
+                      Command="{Binding PlacementTarget.DeleteCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Playlist, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                <MenuItem.Style>
+                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                        <Setter Property="Header" Value="删除播放清单" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding PlacementTarget.Playlist.IsCloudReadOnly, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Value="True">
+                                <Setter Property="Header" Value="从本应用隐藏（不删云端）" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </MenuItem.Style>
+            </MenuItem>
+        </ContextMenu>
+    </UserControl.ContextMenu>
+
+    <StackPanel>
+        <Grid Width="172" Height="172" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+                <ScaleTransform x:Name="CardScale" ScaleX="1" ScaleY="1" />
+            </Grid.RenderTransform>
+            <controls:ArtworkView ImageUrl="{Binding Playlist.ArtworkUrl, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}, FallbackValue=''}"
+                                  AccentHex="{Binding Playlist.AccentHex, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}, FallbackValue='#FA243C'}"
+                                  CornerRadius="8"
+                                  GlyphSize="36" />
+
+            <Border x:Name="HoverOverlay"
+                    CornerRadius="8"
+                    Background="#40000000"
+                    Opacity="0"
+                    IsHitTestVisible="False" />
+
+            <Button x:Name="TopDeleteButton"
+                    Width="28" Height="28"
+                    Margin="10"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Opacity="0"
+                    Visibility="{Binding Playlist.CanDelete, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}, FallbackValue=Collapsed, Converter={StaticResource BoolToVisibilityConverter}}"
+                    Click="OnOverlayButtonClick"
+                    Command="{Binding DeleteCommand, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}}"
+                    CommandParameter="{Binding Playlist, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource MacCardOverlayCircleButtonStyle}">
+                        <Setter Property="IsHitTestVisible" Value="False" />
+                        <Setter Property="ToolTip" Value="删除播放清单" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}}" Value="True">
+                                <Setter Property="IsHitTestVisible" Value="True" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Playlist.IsCloudReadOnly, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}}" Value="True">
+                                <Setter Property="ToolTip" Value="从本应用隐藏（不删云端）" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <controls:VectorIcon IconData="{StaticResource IconTrash}" IconSize="12" Foreground="#FFFFFF" />
+            </Button>
+
+            <Grid x:Name="HoverActions"
+                  Margin="10"
+                  VerticalAlignment="Bottom"
+                  Opacity="0">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="IsHitTestVisible" Value="False" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}}" Value="True">
+                                <Setter Property="IsHitTestVisible" Value="True" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="ActionsOffset" Y="8" />
+                </Grid.RenderTransform>
+                <Button Style="{StaticResource MacCardOverlayCircleButtonStyle}"
+                        HorizontalAlignment="Left"
+                        ToolTip="播放"
+                        Click="OnOverlayButtonClick"
+                        Command="{Binding PlayCommand, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}}"
+                        CommandParameter="{Binding Playlist, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}}">
+                    <controls:VectorIcon IconData="{StaticResource IconPlayFilled}" IconSize="13" IsFilled="True" Margin="1,0,0,0" />
+                </Button>
+
+                <Button Style="{StaticResource MacCardOverlayCircleButtonStyle}"
+                        HorizontalAlignment="Right"
+                        ToolTip="更多操作"
+                        Click="OnMoreClick">
+                    <controls:VectorIcon IconData="{StaticResource IconMoreEllipsis}" IconSize="15" IsFilled="True" />
+                </Button>
+            </Grid>
+        </Grid>
+
+        <TextBlock Margin="0,8,0,0"
+                   Style="{StaticResource TextCardTitleStyle}"
+                   Text="{Binding Playlist.Name, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}}" />
+
+        <TextBlock Margin="0,2,0,0"
+                   Style="{StaticResource TextCardSubtitleStyle}"
+                   Text="{Binding Playlist.CuratorName, RelativeSource={RelativeSource AncestorType=controls:PlaylistCard}}" />
+    </StackPanel>
+
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="MouseEnter">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
+                    <DoubleAnimation Storyboard.TargetName="TopDeleteButton" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
+                    <DoubleAnimation Storyboard.TargetName="HoverActions" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
+                    <DoubleAnimation Storyboard.TargetName="ActionsOffset" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.20">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleX" To="1.028" Duration="0:0:0.20">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleY" To="1.028" Duration="0:0:0.20">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+        <EventTrigger RoutedEvent="MouseLeave">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.20" />
+                    <DoubleAnimation Storyboard.TargetName="TopDeleteButton" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                    <DoubleAnimation Storyboard.TargetName="HoverActions" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                    <DoubleAnimation Storyboard.TargetName="ActionsOffset" Storyboard.TargetProperty="Y" To="8" Duration="0:0:0.20" />
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleX" To="1.0" Duration="0:0:0.22">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleY" To="1.0" Duration="0:0:0.22">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+</UserControl>

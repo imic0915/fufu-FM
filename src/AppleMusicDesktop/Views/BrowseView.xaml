@@ -1,0 +1,136 @@
+<UserControl x:Class="AppleMusicDesktop.Views.BrowseView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+             xmlns:models="clr-namespace:AppleMusicDesktop.Models">
+    <ScrollViewer Style="{StaticResource MacPageScrollViewerStyle}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="{Binding DataContext.ContentMargin, RelativeSource={RelativeSource AncestorType=Window}}">
+            <TextBlock Text="新发现"
+                       Style="{StaticResource TextPageTitleStyle}"
+                       Margin="0,0,0,18" />
+
+            <!-- Editorial Hero Cards matching macOS 26/27 New tab -->
+            <ItemsControl ItemsSource="{Binding FeaturedPlaylists}" Margin="0,0,0,26">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:Playlist}">
+                        <controls:EditorialCard Margin="0,0,18,18"
+                                                Kicker="精选歌单"
+                                                Title="{Binding Name}"
+                                                Subtitle="{Binding CuratorName}"
+                                                Caption="{Binding Description}"
+                                                ImageUrl="{Binding ArtworkUrl}"
+                                                AccentHex="{Binding AccentHex}"
+                                                TargetItem="{Binding}"
+                                                OpenCommand="{Binding DataContext.OpenPlaylistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                PlayCommand="{Binding DataContext.PlayPlaylistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Best New Songs (Multi-column Compact Song Tiles matching macOS 26/27) -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <TextBlock Text="最新热门单曲"
+                           Style="{StaticResource TextSectionHeaderStyle}"
+                           VerticalAlignment="Center" />
+                <controls:VectorIcon IconData="{StaticResource IconChevronRight}"
+                                     IconSize="14"
+                                     Foreground="{DynamicResource TextTertiaryBrush}"
+                                     VerticalAlignment="Center"
+                                     Margin="4,2,0,0" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding TopCharts}" Margin="0,0,0,26">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:Song}">
+                        <controls:CompactSongTile Margin="0,0,12,6"
+                                                  Song="{Binding}"
+                                                  PlayCommand="{Binding DataContext.PlaySongCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  PlayNextCommand="{Binding DataContext.PlayNextCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  PlayLaterCommand="{Binding DataContext.PlayLaterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  OpenAlbumCommand="{Binding DataContext.OpenAlbumCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  OpenArtistCommand="{Binding DataContext.OpenArtistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  ToggleLoveCommand="{Binding DataContext.ToggleLoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  AddToPlaylistCommand="{Binding DataContext.AddToPlaylistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- New This Week (Albums) -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <TextBlock Text="本周新发行"
+                           Style="{StaticResource TextSectionHeaderStyle}"
+                           VerticalAlignment="Center" />
+                <controls:VectorIcon IconData="{StaticResource IconChevronRight}"
+                                     IconSize="14"
+                                     Foreground="{DynamicResource TextTertiaryBrush}"
+                                     VerticalAlignment="Center"
+                                     Margin="4,2,0,0" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding NewReleases}" Margin="0,0,0,26">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:Album}">
+                        <controls:AlbumCard Margin="0,0,18,18"
+                                            Album="{Binding}"
+                                            OpenCommand="{Binding DataContext.OpenAlbumCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            PlayCommand="{Binding DataContext.PlayAlbumCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            PinCommand="{Binding DataContext.TogglePinCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Browse Genres -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <TextBlock Text="音乐分类"
+                           Style="{StaticResource TextSectionHeaderStyle}"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SelectedGenreName, StringFormat='· 当前：{0}'}"
+                           Style="{StaticResource TextSecondaryStyle}"
+                           VerticalAlignment="Center"
+                           Margin="10,2,0,0" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Genres}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:BrowseGenre}">
+                        <Button Style="{StaticResource MacFlatButtonBase}"
+                                Margin="0,0,12,12"
+                                Command="{Binding DataContext.SelectGenreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}">
+                            <Border Width="168" Height="64"
+                                    CornerRadius="10"
+                                    Background="{Binding AccentHex, Converter={StaticResource ArtworkPlaceholderGradientConverter}}"
+                                    BorderBrush="{DynamicResource BorderCardBrush}"
+                                    BorderThickness="1"
+                                    Padding="14,10">
+                                <TextBlock Text="{Binding Name}"
+                                           FontFamily="{StaticResource AppFontFamily}"
+                                           FontSize="15"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           VerticalAlignment="Bottom" />
+                            </Border>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

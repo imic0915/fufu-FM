@@ -1,0 +1,131 @@
+<UserControl x:Class="AppleMusicDesktop.Views.AlbumView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+             xmlns:models="clr-namespace:AppleMusicDesktop.Models">
+    <ScrollViewer Style="{StaticResource MacPageScrollViewerStyle}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="{Binding DataContext.ContentMargin, RelativeSource={RelativeSource AncestorType=Window}}">
+            <Border CornerRadius="10"
+                    Background="{DynamicResource BgElevatedBrush}"
+                    BorderBrush="{DynamicResource BorderHairlineBrush}"
+                    BorderThickness="1"
+                    Padding="28"
+                    HorizontalAlignment="Left"
+                    Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="未能找到该专辑或本地文件已被移除。" Style="{StaticResource TextSectionHeaderStyle}" Margin="0,0,0,8" />
+                    <Button Style="{StaticResource MacSecondaryButtonStyle}" Content="返回专辑列表" HorizontalAlignment="Left" Command="{Binding GoBackToLibraryCommand}" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Visibility="{Binding Album, Converter={StaticResource NullToVisibilityConverter}}">
+            <!-- Album Hero Header -->
+            <Grid Margin="0,0,0,28">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <controls:ArtworkView Width="220" Height="220"
+                                      ImageUrl="{Binding Album.ArtworkUrl, FallbackValue=''}"
+                                      AccentHex="{Binding Album.AccentHex, FallbackValue='#FA243C'}"
+                                      CornerRadius="10"
+                                      GlyphSize="54" />
+
+                <StackPanel Grid.Column="1" Margin="28,4,0,0" VerticalAlignment="Bottom">
+                    <TextBlock Text="{Binding Album.Title}"
+                               Style="{StaticResource TextDetailTitleStyle}"
+                               Margin="0,0,0,6" />
+
+                    <Button Style="{StaticResource MacFlatButtonBase}"
+                            HorizontalAlignment="Left"
+                            Padding="0"
+                            Command="{Binding OpenArtistCommand}"
+                            CommandParameter="{Binding Album}">
+                        <TextBlock Text="{Binding Album.ArtistName}"
+                                   FontFamily="{StaticResource AppFontFamily}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentRedBrush}" />
+                    </Button>
+
+                    <TextBlock Style="{StaticResource TextCaptionStyle}"
+                               FontSize="12"
+                               Margin="0,6,0,12">
+                        <Run Text="{Binding Album.Genre, Mode=OneWay}" />
+                        <Run Text=" · " />
+                        <Run Text="{Binding Album.ReleaseYear, Mode=OneWay}" />
+                        <Run Text=" · " />
+                        <Run Text="{Binding Album.TrackCount, Mode=OneWay}" />
+                        <Run Text=" 首曲目" />
+                    </TextBlock>
+
+                    <TextBlock Text="{Binding Album.EditorialNotes}"
+                               Style="{StaticResource TextSecondaryStyle}"
+                               TextWrapping="Wrap"
+                               MaxWidth="560"
+                               HorizontalAlignment="Left"
+                               Margin="0,0,0,18" />
+
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource MacPrimaryRedButtonStyle}"
+                                Command="{Binding PlayAllCommand}"
+                                Margin="0,0,10,8">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:VectorIcon IconData="{StaticResource IconPlayFilled}" IconSize="12" IsFilled="True" Foreground="{DynamicResource TextOnAccentBrush}" Margin="0,0,7,0" />
+                                <TextBlock Text="播放" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource MacSecondaryButtonStyle}"
+                                Command="{Binding ShuffleAllCommand}"
+                                Margin="0,0,10,8">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:VectorIcon IconData="{StaticResource IconShuffle}" IconSize="13" Foreground="{DynamicResource AccentRedBrush}" Margin="0,0,7,0" />
+                                <TextBlock Text="随机播放" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource MacSecondaryButtonStyle}"
+                                Content="{Binding LibraryActionLabel}"
+                                Command="{Binding ToggleLibraryCommand}"
+                                Margin="0,0,10,8" />
+                        <Button Style="{StaticResource MacSecondaryButtonStyle}"
+                                Content="+ 加入歌单"
+                                Command="{Binding AddAlbumToPlaylistCommand}"
+                                CommandParameter="{Binding Album}"
+                                Margin="0,0,10,8" />
+                        <Button Style="{StaticResource MacSecondaryButtonStyle}"
+                                Content="{Binding PinActionLabel}"
+                                Command="{Binding TogglePinCommand}"
+                                CommandParameter="{Binding Album}"
+                                Margin="0,0,0,8" />
+                    </WrapPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- Divider -->
+            <Border Height="1" Background="{DynamicResource BorderHairlineBrush}" Margin="0,0,0,8" />
+
+            <!-- Tracklist -->
+            <ItemsControl ItemsSource="{Binding Album.Tracks}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:Song}">
+                        <controls:SongRow Song="{Binding}"
+                                          ShowArtwork="False"
+                                          PlayCommand="{Binding DataContext.PlaySongCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          PlayNextCommand="{Binding DataContext.PlayNextCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          PlayLaterCommand="{Binding DataContext.PlayLaterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          OpenAlbumCommand="{Binding DataContext.OpenAlbumCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          OpenArtistCommand="{Binding DataContext.OpenArtistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          ToggleLoveCommand="{Binding DataContext.ToggleLoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          AddToPlaylistCommand="{Binding DataContext.AddToPlaylistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          RemoveFromLibraryCommand="{Binding DataContext.RemoveFromLibraryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          DeleteLocalFileCommand="{Binding DataContext.DeleteLocalFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

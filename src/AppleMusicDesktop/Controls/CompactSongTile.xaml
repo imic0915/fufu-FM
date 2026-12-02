@@ -1,0 +1,199 @@
+<UserControl x:Class="AppleMusicDesktop.Controls.CompactSongTile"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+             Width="276"
+             MouseDoubleClick="OnTileDoubleClick">
+    <UserControl.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="立即播放"
+                      Command="{Binding PlacementTarget.PlayCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Song, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="下一首播放"
+                      Command="{Binding PlacementTarget.PlayNextCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Song, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="添加到队列末尾"
+                      Command="{Binding PlacementTarget.PlayLaterCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Song, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <Separator />
+            <MenuItem Header="前往专辑"
+                      Command="{Binding PlacementTarget.OpenAlbumCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Song, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="前往艺人"
+                      Command="{Binding PlacementTarget.OpenArtistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Song, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <Separator />
+            <MenuItem Command="{Binding PlacementTarget.ToggleLoveCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Song, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                <MenuItem.Style>
+                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                        <Setter Property="Header" Value="喜爱" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding PlacementTarget.Song.IsLoved, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Value="True">
+                                <Setter Property="Header" Value="取消喜爱" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </MenuItem.Style>
+            </MenuItem>
+            <MenuItem Header="添加到播放清单..."
+                      Visibility="{Binding PlacementTarget.AddToPlaylistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource NullToVisibilityConverter}}"
+                      Command="{Binding PlacementTarget.AddToPlaylistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding PlacementTarget.Song, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+        </ContextMenu>
+    </UserControl.ContextMenu>
+
+    <Border x:Name="TileBorder" CornerRadius="8" Padding="6" Background="Transparent">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="46" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Width="46" Height="46">
+                <controls:ArtworkView Width="46" Height="46"
+                                      ImageUrl="{Binding Song.ArtworkUrl, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}, FallbackValue=''}"
+                                      AccentHex="{Binding Song.AccentHex, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}, FallbackValue='#FA243C'}"
+                                      CornerRadius="6"
+                                      GlyphSize="18" />
+                <Border x:Name="TileHoverScrim"
+                        CornerRadius="6"
+                        Background="#4D000000"
+                        Opacity="0"
+                        IsHitTestVisible="False" />
+                <Button x:Name="TilePlayBtn"
+                        Width="46" Height="46"
+                        IsTabStop="False"
+                        Opacity="0"
+                        ToolTip="播放歌曲"
+                        Command="{Binding PlayCommand, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}}"
+                        CommandParameter="{Binding Song, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource MacCleanPlayButtonStyle}">
+                            <Setter Property="IsHitTestVisible" Value="False" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMouseOver, ElementName=TileBorder}" Value="True">
+                                    <Setter Property="IsHitTestVisible" Value="True" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <controls:VectorIcon IconData="{StaticResource IconPlayFilled}" IconSize="16" IsFilled="True" Foreground="#FFFFFF" Margin="1,0,0,0">
+                        <controls:VectorIcon.Effect>
+                            <DropShadowEffect Color="#000000" Opacity="0.55" BlurRadius="5" ShadowDepth="1" />
+                        </controls:VectorIcon.Effect>
+                    </controls:VectorIcon>
+                </Button>
+            </Grid>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,6,0">
+                <Grid HorizontalAlignment="Left">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding Song.Title, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}}"
+                               Style="{StaticResource TextCardTitleStyle}"
+                               TextTrimming="CharacterEllipsis" />
+                    <Border Grid.Column="1"
+                            Margin="5,0,0,0"
+                            Padding="4,1"
+                            CornerRadius="3"
+                            Background="{DynamicResource BadgeExplicitBgBrush}"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding Song.IsExplicit, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock Text="E" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource BadgeExplicitFgBrush}" />
+                    </Border>
+                </Grid>
+                <TextBlock Text="{Binding Song.ArtistName, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}}"
+                           Style="{StaticResource TextCardSubtitleStyle}"
+                           Margin="0,2,0,0" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Persistent filled heart when loved -->
+                <Button Style="{StaticResource MacIconButtonStyle}"
+                        Width="24" Height="24"
+                        ToolTip="取消喜爱"
+                        Visibility="{Binding Song.IsLoved, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}, FallbackValue=Collapsed, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Command="{Binding ToggleLoveCommand, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}}"
+                        CommandParameter="{Binding Song, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}}">
+                    <controls:VectorIcon IconData="{StaticResource IconHeart}"
+                                         IconSize="12"
+                                         IsFilled="True"
+                                         Foreground="{DynamicResource AccentRedBrush}" />
+                </Button>
+
+                <StackPanel x:Name="TileHoverActions" Orientation="Horizontal" Opacity="0">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Setter Property="IsHitTestVisible" Value="False" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMouseOver, ElementName=TileBorder}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Setter Property="IsHitTestVisible" Value="True" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Button Style="{StaticResource MacIconButtonStyle}"
+                            Width="24" Height="24"
+                            IsTabStop="False"
+                            ToolTip="喜爱"
+                            Visibility="{Binding Song.IsLoved, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}, FallbackValue=Visible, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}"
+                            Command="{Binding ToggleLoveCommand, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}}"
+                            CommandParameter="{Binding Song, RelativeSource={RelativeSource AncestorType=controls:CompactSongTile}}">
+                        <controls:VectorIcon IconData="{StaticResource IconHeart}"
+                                             IconSize="12"
+                                             IsFilled="False"
+                                             Foreground="{DynamicResource AccentRedBrush}" />
+                    </Button>
+                    <Button Style="{StaticResource MacIconButtonStyle}"
+                            Width="26" Height="26"
+                            IsTabStop="False"
+                            VerticalAlignment="Center"
+                            Click="OnMoreClick">
+                        <controls:VectorIcon IconData="{StaticResource IconMoreEllipsis}"
+                                             IconSize="14"
+                                             IsFilled="True"
+                                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <Border.Triggers>
+            <EventTrigger RoutedEvent="MouseEnter">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetName="TileHoverScrim" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                        <DoubleAnimation Storyboard.TargetName="TilePlayBtn" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                        <DoubleAnimation Storyboard.TargetName="TileHoverActions" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+            <EventTrigger RoutedEvent="MouseLeave">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetName="TileHoverScrim" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
+                        <DoubleAnimation Storyboard.TargetName="TilePlayBtn" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
+                        <DoubleAnimation Storyboard.TargetName="TileHoverActions" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Border.Triggers>
+    </Border>
+</UserControl>

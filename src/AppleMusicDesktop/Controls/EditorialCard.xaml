@@ -1,0 +1,100 @@
+<UserControl x:Class="AppleMusicDesktop.Controls.EditorialCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+             Width="296"
+             Cursor="Hand"
+             MouseLeftButtonUp="OnCardClick">
+    <StackPanel>
+        <TextBlock Text="{Binding Kicker, RelativeSource={RelativeSource AncestorType=controls:EditorialCard}}"
+                   Style="{StaticResource TextSidebarGroupStyle}"
+                   FontSize="10"
+                   Margin="0,0,0,2" />
+        <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=controls:EditorialCard}}"
+                   Style="{StaticResource TextCardTitleStyle}"
+                   FontSize="14.5" />
+        <TextBlock Text="{Binding Subtitle, RelativeSource={RelativeSource AncestorType=controls:EditorialCard}}"
+                   Style="{StaticResource TextCardSubtitleStyle}"
+                   FontSize="13"
+                   Margin="0,1,0,8" />
+
+        <Grid Width="296" Height="168" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+                <ScaleTransform x:Name="CardScale" ScaleX="1" ScaleY="1" />
+            </Grid.RenderTransform>
+            <controls:ArtworkView ImageUrl="{Binding ImageUrl, RelativeSource={RelativeSource AncestorType=controls:EditorialCard}}"
+                                  AccentHex="{Binding AccentHex, RelativeSource={RelativeSource AncestorType=controls:EditorialCard}}"
+                                  CornerRadius="12"
+                                  GlyphSize="44" />
+
+            <!-- Bottom readability gradient & caption matching macOS 26/27 New cards -->
+            <Border CornerRadius="12" VerticalAlignment="Bottom" Padding="12,26,12,10">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00000000" Offset="0" />
+                        <GradientStop Color="#AA000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <TextBlock Text="{Binding Caption, RelativeSource={RelativeSource AncestorType=controls:EditorialCard}}"
+                           FontFamily="{StaticResource AppFontFamily}"
+                           FontSize="11.5"
+                           Foreground="#EBFFFFFF"
+                           TextWrapping="Wrap"
+                           MaxHeight="34"
+                           TextTrimming="CharacterEllipsis" />
+            </Border>
+
+            <!-- Hover Play Button -->
+            <Button x:Name="OverlayPlayBtn"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="10"
+                    Opacity="0"
+                    ToolTip="播放"
+                    Click="OnPlayOverlayClick"
+                    Command="{Binding PlayCommand, RelativeSource={RelativeSource AncestorType=controls:EditorialCard}}"
+                    CommandParameter="{Binding TargetItem, RelativeSource={RelativeSource AncestorType=controls:EditorialCard}}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource MacCardOverlayCircleButtonStyle}">
+                        <Setter Property="IsHitTestVisible" Value="False" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=controls:EditorialCard}}" Value="True">
+                                <Setter Property="IsHitTestVisible" Value="True" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <controls:VectorIcon IconData="{StaticResource IconPlayFilled}" IconSize="13" IsFilled="True" Margin="1,0,0,0" />
+            </Button>
+        </Grid>
+    </StackPanel>
+
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="MouseEnter">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="OverlayPlayBtn" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleX" To="1.022" Duration="0:0:0.20">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleY" To="1.022" Duration="0:0:0.20">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+        <EventTrigger RoutedEvent="MouseLeave">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="OverlayPlayBtn" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleX" To="1.0" Duration="0:0:0.22">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="CardScale" Storyboard.TargetProperty="ScaleY" To="1.0" Duration="0:0:0.22">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+</UserControl>

@@ -1,0 +1,134 @@
+<Window x:Class="AppleMusicDesktop.Views.AddToPlaylistDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+        xmlns:models="clr-namespace:AppleMusicDesktop.Models"
+        Title="添加到播放清单"
+        Width="380"
+        SizeToContent="Height"
+        MaxHeight="520"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        KeyDown="OnWindowKeyDown">
+    <Border Margin="14"
+            CornerRadius="14"
+            Background="{DynamicResource BgElevatedBrush}"
+            BorderBrush="{DynamicResource BorderHairlineBrush}"
+            BorderThickness="1"
+            Padding="18">
+        <Border.Effect>
+            <DropShadowEffect Color="#000000" Opacity="0.45" BlurRadius="24" ShadowDepth="8" Direction="270" />
+        </Border.Effect>
+
+        <StackPanel>
+            <Grid Margin="0,0,0,12">
+                <StackPanel Margin="0,0,28,0">
+                    <TextBlock Text="添加到播放清单"
+                               Style="{StaticResource TextSectionHeaderStyle}"
+                               FontSize="16" />
+                    <TextBlock x:Name="SongSummaryText"
+                               Style="{StaticResource TextCaptionStyle}"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="0,3,0,0" />
+                </StackPanel>
+
+                <Button Style="{StaticResource MacIconButtonStyle}"
+                        Width="26" Height="26"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        ToolTip="关闭"
+                        Click="OnCancelClick">
+                    <controls:VectorIcon IconData="{StaticResource IconClose}"
+                                         IconSize="12"
+                                         Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Button>
+            </Grid>
+
+            <Border Height="1" Background="{DynamicResource BorderHairlineBrush}" Margin="0,0,0,10" />
+
+            <!-- Existing Custom Playlists -->
+            <ScrollViewer MaxHeight="230" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock x:Name="EmptyPlaylistsHint"
+                               Text="暂无自建播放清单，可在下方输入名称快速创建并加入歌曲。"
+                               Style="{StaticResource TextCaptionStyle}"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,10" />
+
+                    <ItemsControl x:Name="PlaylistsItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:Playlist}">
+                                <Button Style="{StaticResource MacFlatButtonBase}"
+                                        HorizontalContentAlignment="Stretch"
+                                        Margin="0,0,0,6"
+                                        Click="OnPlaylistItemClick"
+                                        Tag="{Binding Id}">
+                                    <Border CornerRadius="8"
+                                            Padding="10,8"
+                                            Background="{DynamicResource BgMainContentBrush}"
+                                            BorderBrush="{DynamicResource BorderHairlineBrush}"
+                                            BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="34" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <controls:ArtworkView Width="32" Height="32"
+                                                                  ImageUrl="{Binding ArtworkUrl}"
+                                                                  AccentHex="{Binding AccentHex}"
+                                                                  CornerRadius="6"
+                                                                  GlyphSize="14" />
+                                            <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource TextCardTitleStyle}" FontSize="13" />
+                                                <TextBlock Style="{StaticResource TextCaptionStyle}" FontSize="11">
+                                                    <Run Text="{Binding TrackCount, Mode=OneWay}" />
+                                                    <Run Text=" 首曲目" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <controls:VectorIcon Grid.Column="2"
+                                                                 IconData="{StaticResource IconPlus}"
+                                                                 IconSize="13"
+                                                                 Foreground="{DynamicResource AccentRedBrush}"
+                                                                 VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Height="1" Background="{DynamicResource BorderHairlineBrush}" Margin="0,8,0,12" />
+
+            <!-- Quick Create New Playlist + Add -->
+            <TextBlock Text="新建播放清单并添加"
+                       Style="{StaticResource TextCaptionStyle}"
+                       Margin="0,0,0,6" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="NewPlaylistNameBox"
+                         Style="{StaticResource MacTextBoxStyle}"
+                         Height="32"
+                         Tag="输入新歌单名称（例如：深夜循环）"
+                         Margin="0,0,8,0"
+                         KeyDown="OnNewNameKeyDown" />
+                <Button Grid.Column="1"
+                        Style="{StaticResource MacPrimaryRedButtonStyle}"
+                        Height="32"
+                        Padding="14,0"
+                        FontSize="12"
+                        Content="创建并添加"
+                        Click="OnCreateAndAddClick" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

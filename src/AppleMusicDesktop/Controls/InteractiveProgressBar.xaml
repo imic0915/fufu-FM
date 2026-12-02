@@ -1,0 +1,39 @@
+<UserControl x:Class="AppleMusicDesktop.Controls.InteractiveProgressBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AppleMusicDesktop.Controls"
+             Height="16"
+             Cursor="Hand"
+             Background="Transparent"
+             MouseEnter="OnMouseEnterBar"
+             MouseLeave="OnMouseLeaveBar"
+             PreviewMouseLeftButtonDown="OnPointerDown"
+             PreviewMouseMove="OnPointerMove"
+             PreviewMouseLeftButtonUp="OnPointerUp">
+    <Grid x:Name="TrackHost" VerticalAlignment="Center" Height="16" Background="Transparent">
+        <Border x:Name="TrackBg"
+                Height="{Binding TrackHeight, RelativeSource={RelativeSource AncestorType=controls:InteractiveProgressBar}}"
+                CornerRadius="2"
+                Background="{DynamicResource ProgressTrackBrush}"
+                VerticalAlignment="Center" />
+        <Border x:Name="FillBar"
+                HorizontalAlignment="Left"
+                Width="0"
+                Height="{Binding TrackHeight, RelativeSource={RelativeSource AncestorType=controls:InteractiveProgressBar}}"
+                CornerRadius="2"
+                Background="{Binding ActiveBrush, RelativeSource={RelativeSource AncestorType=controls:InteractiveProgressBar}}"
+                VerticalAlignment="Center" />
+        <Ellipse x:Name="ThumbDot"
+                 Width="10"
+                 Height="10"
+                 HorizontalAlignment="Left"
+                 VerticalAlignment="Center"
+                 Fill="{DynamicResource TextPrimaryBrush}"
+                 Opacity="0"
+                 IsHitTestVisible="False">
+            <Ellipse.RenderTransform>
+                <TranslateTransform x:Name="ThumbTransform" X="0" />
+            </Ellipse.RenderTransform>
+        </Ellipse>
+    </Grid>
+</UserControl>

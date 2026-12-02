@@ -1,0 +1,31 @@
+<Application x:Class="AppleMusicDesktop.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Active Theme (Dark default, dynamically swapped by SettingsService) -->
+                <ResourceDictionary Source="Resources/Themes/Dark.xaml" />
+
+                <!-- Design System: Icons, Typography, Converters, Controls, Templates -->
+                <ResourceDictionary Source="Resources/Icons/SfStyleIcons.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Typography.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Buttons.xaml" />
+                <ResourceDictionary Source="Resources/Styles/ScrollBars.xaml" />
+                <ResourceDictionary Source="Resources/Styles/ContextMenus.xaml" />
+                <ResourceDictionary Source="Resources/Styles/InputControls.xaml" />
+                <ResourceDictionary Source="Resources/Templates/ViewDataTemplates.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Application-wide Converters -->
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" xmlns:converters="clr-namespace:AppleMusicDesktop.Converters" />
+            <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" xmlns:converters="clr-namespace:AppleMusicDesktop.Converters" />
+            <converters:TimeSpanToStringConverter x:Key="TimeSpanToStringConverter" xmlns:converters="clr-namespace:AppleMusicDesktop.Converters" />
+            <converters:EqualityToBoolConverter x:Key="EqualityToBoolConverter" xmlns:converters="clr-namespace:AppleMusicDesktop.Converters" />
+            <converters:ArtworkPlaceholderGradientConverter x:Key="ArtworkPlaceholderGradientConverter" xmlns:converters="clr-namespace:AppleMusicDesktop.Converters" />
+            <converters:ArtistAlbumSubtitleConverter x:Key="ArtistAlbumSubtitleConverter" xmlns:converters="clr-namespace:AppleMusicDesktop.Converters" />
+            <converters:MultiplyDoubleConverter x:Key="MultiplyDoubleConverter" xmlns:converters="clr-namespace:AppleMusicDesktop.Converters" />
+            <converters:PositiveCountToVisibilityConverter x:Key="PositiveCountToVisibilityConverter" xmlns:converters="clr-namespace:AppleMusicDesktop.Converters" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,28 @@
+# Build & Publish outputs
+[Bb]in/
+[Oo]bj/
+dist/
+TestResults/
+*.pdb
+*.log
+*.tmp
+
+# Visual Studio / IDE user-specific files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# NuGet packages & caches
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# OS generated files
+Thumbs.db
+Desktop.ini
+.DS_Store

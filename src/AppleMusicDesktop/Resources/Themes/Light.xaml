@@ -1,0 +1,78 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Surface Colors (macOS 26/27 Light: Soft Neutral Floating Sidebar + Crisp White Canvas + Translucent Capsule) -->
+    <Color x:Key="BgWindowCanvasColor">#FFFFFF</Color>
+    <Color x:Key="BgSidebarColor">#F2F2F4</Color>
+    <Color x:Key="BgContentColor">#FFFFFF</Color>
+    <Color x:Key="BgElevatedColor">#F4F4F6</Color>
+    <Color x:Key="BgElevatedHoverColor">#E5E5EA</Color>
+    <Color x:Key="BgInputColor">#FFFFFF</Color>
+    <Color x:Key="BgPlayerBarColor">#F2F7F7F9</Color>
+    <Color x:Key="BgPlayerCenterPillColor">#E8E8ED</Color>
+    <Color x:Key="BgTopFloatingPillColor">#E6F4F4F6</Color>
+    <Color x:Key="BgDrawerColor">#F5F8F8FA</Color>
+    <Color x:Key="BgNowPlayingColor">#F4F4F6</Color>
+    <Color x:Key="BgContextMenuColor">#FFFFFF</Color>
+
+    <!-- Borders & Rim Highlights -->
+    <Color x:Key="BorderHairlineColor">#E5E5EA</Color>
+    <Color x:Key="BorderCapsuleRimColor">#24000000</Color>
+    <Color x:Key="BorderCardColor">#14000000</Color>
+
+    <!-- Accent (Music Red) -->
+    <Color x:Key="AccentRedColor">#FA233B</Color>
+    <Color x:Key="AccentRedHoverColor">#E01A31</Color>
+    <Color x:Key="AccentRedSubtleColor">#1AFA233B</Color>
+
+    <!-- Text -->
+    <Color x:Key="TextPrimaryColor">#1D1D1F</Color>
+    <Color x:Key="TextSecondaryColor">#6E6E73</Color>
+    <Color x:Key="TextTertiaryColor">#86868B</Color>
+
+    <!-- Interactive Overlays -->
+    <Color x:Key="RowHoverColor">#0A000000</Color>
+    <Color x:Key="RowSelectedColor">#14000000</Color>
+    <Color x:Key="ScrollThumbColor">#26000000</Color>
+    <Color x:Key="ScrollThumbHoverColor">#5C000000</Color>
+
+    <!-- Brushes -->
+    <SolidColorBrush x:Key="BgWindowCanvasBrush" Color="{StaticResource BgWindowCanvasColor}" />
+    <SolidColorBrush x:Key="BgSidebarBrush" Color="{StaticResource BgSidebarColor}" />
+    <SolidColorBrush x:Key="BgContentBrush" Color="{StaticResource BgContentColor}" />
+    <SolidColorBrush x:Key="BgElevatedBrush" Color="{StaticResource BgElevatedColor}" />
+    <SolidColorBrush x:Key="BgElevatedHoverBrush" Color="{StaticResource BgElevatedHoverColor}" />
+    <SolidColorBrush x:Key="BgInputBrush" Color="{StaticResource BgInputColor}" />
+    <SolidColorBrush x:Key="BgPlayerBarBrush" Color="{StaticResource BgPlayerBarColor}" />
+    <SolidColorBrush x:Key="BgPlayerCenterPillBrush" Color="{StaticResource BgPlayerCenterPillColor}" />
+    <SolidColorBrush x:Key="BgTopFloatingPillBrush" Color="{StaticResource BgTopFloatingPillColor}" />
+    <SolidColorBrush x:Key="BgDrawerBrush" Color="{StaticResource BgDrawerColor}" />
+    <SolidColorBrush x:Key="BgNowPlayingBrush" Color="{StaticResource BgNowPlayingColor}" />
+    <SolidColorBrush x:Key="BgContextMenuBrush" Color="{StaticResource BgContextMenuColor}" />
+
+    <SolidColorBrush x:Key="BorderHairlineBrush" Color="{StaticResource BorderHairlineColor}" />
+    <SolidColorBrush x:Key="BorderCapsuleRimBrush" Color="{StaticResource BorderCapsuleRimColor}" />
+    <SolidColorBrush x:Key="BorderCardBrush" Color="{StaticResource BorderCardColor}" />
+
+    <SolidColorBrush x:Key="AccentRedBrush" Color="{StaticResource AccentRedColor}" />
+    <SolidColorBrush x:Key="AccentRedHoverBrush" Color="{StaticResource AccentRedHoverColor}" />
+    <SolidColorBrush x:Key="AccentRedSubtleBrush" Color="{StaticResource AccentRedSubtleColor}" />
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="{StaticResource TextTertiaryColor}" />
+    <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="RowHoverBrush" Color="{StaticResource RowHoverColor}" />
+    <SolidColorBrush x:Key="RowSelectedBrush" Color="{StaticResource RowSelectedColor}" />
+    <SolidColorBrush x:Key="BadgeExplicitBgBrush" Color="#D1D1D6" />
+    <SolidColorBrush x:Key="BadgeExplicitFgBrush" Color="#48484A" />
+    <SolidColorBrush x:Key="CloseHoverBrush" Color="#E03E3E" />
+
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="{StaticResource ScrollThumbColor}" />
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="{StaticResource ScrollThumbHoverColor}" />
+    <SolidColorBrush x:Key="OverlayCircleBgBrush" Color="#A818181A" />
+    <SolidColorBrush x:Key="OverlayCircleHoverBrush" Color="#E6FA233B" />
+    <SolidColorBrush x:Key="ProgressTrackBrush" Color="#CFCFD4" />
+    <SolidColorBrush x:Key="SwitchTrackOffBrush" Color="#D1D1D6" />
+</ResourceDictionary>
